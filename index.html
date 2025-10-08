@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>太阳系行星数据</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0b0b2d, #1a1a4a);
+        color: #e0e0ff;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 2.8rem;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #ffcc00, #ff9900);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #a0a0ff;
+        margin-bottom: 20px;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        background: rgba(30, 30, 80, 0.7);
+        color: #e0e0ff;
+        border: 1px solid #4a4a8a;
+        padding: 10px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      button:hover {
+        background: rgba(50, 50, 120, 0.8);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .table-container {
+        overflow-x: auto;
+        background: rgba(15, 15, 40, 0.7);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        margin-bottom: 40px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+      }
+
+      th {
+        background: rgba(40, 40, 100, 0.8);
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #4a4a8a;
+      }
+
+      td {
+        padding: 15px;
+        border-bottom: 1px solid rgba(100, 100, 150, 0.3);
+      }
+
+      tr:hover {
+        background: rgba(50, 50, 120, 0.3);
+      }
+
+      .planet-color {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+
+      .planet-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .planet-image {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #aaa;
+        font-size: 0.8rem;
+      }
+
+      .info-section {
+        background: rgba(15, 15, 40, 0.7);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        margin-bottom: 30px;
+      }
+
+      .info-section h2 {
+        margin-bottom: 15px;
+        color: #ffcc00;
+        border-bottom: 1px solid #4a4a8a;
+        padding-bottom: 10px;
+      }
+
+      .planet-details {
+        display: none;
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(30, 30, 80, 0.5);
+        border-radius: 10px;
+      }
+
+      .planet-details.active {
+        display: block;
+      }
+
+      .fact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .fact-card {
+        background: rgba(40, 40, 100, 0.5);
+        padding: 15px;
+        border-radius: 10px;
+        border-left: 4px solid #ffcc00;
+      }
+
+      .fact-card h3 {
+        color: #ffcc00;
+        margin-bottom: 10px;
+      }
+
+      @media (max-width: 768px) {
+        .controls {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        button {
+          width: 100%;
+          max-width: 300px;
+        }
+
+        h1 {
+          font-size: 2.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>太阳系行星数据</h1>
+        <p class="subtitle">探索我们太阳系中八大行星的详细信息</p>
+      </header>
+
+      <div class="controls">
+        <button id="sort-distance">按距离排序</button>
+        <button id="sort-size">按大小排序</button>
+        <button id="sort-moons">按卫星数量排序</button>
+        <button id="show-all">显示所有行星</button>
+      </div>
+
+      <div class="table-container">
+        <table id="solar-system-table">
+          <thead>
+            <tr>
+              <th>行星</th>
+              <th>类型</th>
+              <th>与太阳距离 (百万公里)</th>
+              <th>直径 (公里)</th>
+              <th>质量 (地球=1)</th>
+              <th>轨道周期 (地球年)</th>
+              <th>卫星数量</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 行星数据将通过JavaScript动态生成 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-section">
+        <h2>太阳系概览</h2>
+        <p>
+          太阳系由太阳和围绕它运行的八大行星组成，这些行星可以分为两类：类地行星（水星、金星、地球、火星）和气态巨行星（木星、土星、天王星、海王星）。
+        </p>
+
+        <div class="fact-grid">
+          <div class="fact-card">
+            <h3>太阳</h3>
+            <p>太阳是太阳系的中心，占据了太阳系总质量的99.86%。</p>
+          </div>
+          <div class="fact-card">
+            <h3>类地行星</h3>
+            <p>由岩石和金属构成，表面坚实，体积较小，卫星较少。</p>
+          </div>
+          <div class="fact-card">
+            <h3>气态巨行星</h3>
+            <p>主要由氢和氦组成，没有固体表面，体积巨大，拥有众多卫星。</p>
+          </div>
+          <div class="fact-card">
+            <h3>小行星带</h3>
+            <p>位于火星和木星之间，包含数百万个小行星。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 行星数据
+      const planets = [
+        {
+          name: "水星",
+          type: "类地行星",
+          color: "#8c8c8c",
+          distance: 57.9,
+          diameter: 4879,
+          mass: 0.055,
+          orbitPeriod: 0.24,
+          moons: 0,
+          description:
+            "水星是太阳系中最小的行星，也是离太阳最近的行星。它没有卫星，表面布满了陨石坑。",
+        },
+        {
+          name: "金星",
+          type: "类地行星",
+          color: "#e6b87e",
+          distance: 108.2,
+          diameter: 12104,
+          mass: 0.815,
+          orbitPeriod: 0.62,
+          moons: 0,
+          description:
+            "金星是太阳系中最热的行星，表面温度可达470°C。它被称为地球的'姐妹行星'，因为大小和组成相似。",
+        },
+        {
+          name: "地球",
+          type: "类地行星",
+          color: "#6b93d6",
+          distance: 149.6,
+          diameter: 12756,
+          mass: 1,
+          orbitPeriod: 1,
+          moons: 1,
+          description:
+            "地球是太阳系中唯一已知存在生命的行星。它有一个天然卫星——月球，表面约71%被水覆盖。",
+        },
+        {
+          name: "火星",
+          type: "类地行星",
+          color: "#c1440e",
+          distance: 227.9,
+          diameter: 6792,
+          mass: 0.107,
+          orbitPeriod: 1.88,
+          moons: 2,
+          description:
+            "火星被称为'红色星球'，因为其表面富含氧化铁。它有两个小卫星：火卫一和火卫二。",
+        },
+        {
+          name: "木星",
+          type: "气态巨行星",
+          color: "#c19a6b",
+          distance: 778.5,
+          diameter: 142984,
+          mass: 317.8,
+          orbitPeriod: 11.86,
+          moons: 79,
+          description:
+            "木星是太阳系中最大的行星，其质量是其他所有行星总和的2.5倍。它有一个显著的特征——大红斑，是一个持续了几个世纪的巨大风暴。",
+        },
+        {
+          name: "土星",
+          type: "气态巨行星",
+          color: "#e4d191",
+          distance: 1432,
+          diameter: 120536,
+          mass: 95.2,
+          orbitPeriod: 29.46,
+          moons: 82,
+          description:
+            "土星以其壮观的环系而闻名，这些环主要由冰粒和岩石碎片组成。它是太阳系中密度最低的行星。",
+        },
+        {
+          name: "天王星",
+          type: "冰巨行星",
+          color: "#d1e7e7",
+          distance: 2867,
+          diameter: 51118,
+          mass: 14.5,
+          orbitPeriod: 84.01,
+          moons: 27,
+          description:
+            "天王星是太阳系中唯一'侧躺'的行星，其自转轴几乎与公转轨道平面平行。它有一个微弱的环系。",
+        },
+        {
+          name: "海王星",
+          type: "冰巨行星",
+          color: "#5b5bff",
+          distance: 4515,
+          diameter: 49528,
+          mass: 17.1,
+          orbitPeriod: 164.8,
+          moons: 14,
+          description:
+            "海王星是太阳系中风速最快的行星，风速可达每小时2,100公里。它有一个大黑斑，类似于木星的大红斑。",
+        },
+      ];
+
+      // 渲染表格
+      function renderTable(planetsData) {
+        const tbody = document.querySelector("#solar-system-table tbody");
+        tbody.innerHTML = "";
+
+        planetsData.forEach((planet) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+                    <td>
+                        <span class="planet-color" style="background-color: ${
+                          planet.color
+                        }"></span>
+                        <span class="planet-name">${planet.name}</span>
+                    </td>
+                    <td>${planet.type}</td>
+                    <td>${planet.distance}</td>
+                    <td>${planet.diameter.toLocaleString()}</td>
+                    <td>${planet.mass}</td>
+                    <td>${planet.orbitPeriod}</td>
+                    <td>${planet.moons}</td>
+                `;
+
+          // 添加点击事件显示详细信息
+          row.addEventListener("click", () => {
+            showPlanetDetails(planet);
+          });
+
+          tbody.appendChild(row);
+        });
+      }
+
+      // 显示行星详细信息
+      function showPlanetDetails(planet) {
+        // 移除之前可能存在的详细信息区域
+        const existingDetails = document.querySelector(".planet-details");
+        if (existingDetails) {
+          existingDetails.remove();
+        }
+
+        // 创建新的详细信息区域
+        const details = document.createElement("div");
+        details.className = "planet-details active";
+        details.innerHTML = `
+                <h3>${planet.name} - 详细信息</h3>
+                <p>${planet.description}</p>
+                <div class="fact-grid">
+                    <div class="fact-card">
+                        <h3>行星类型</h3>
+                        <p>${planet.type}</p>
+                    </div>
+                    <div class="fact-card">
+                        <h3>与太阳平均距离</h3>
+                        <p>${planet.distance} 百万公里</p>
+                    </div>
+                    <div class="fact-card">
+                        <h3>直径</h3>
+                        <p>${planet.diameter.toLocaleString()} 公里</p>
+                    </div>
+                    <div class="fact-card">
+                        <h3>质量</h3>
+                        <p>地球的 ${planet.mass} 倍</p>
+                    </div>
+                </div>
+            `;
+
+        // 将详细信息添加到表格容器中
+        document.querySelector(".table-container").appendChild(details);
+      }
+
+      // 排序功能
+      document.getElementById("sort-distance").addEventListener("click", () => {
+        const sortedPlanets = [...planets].sort(
+          (a, b) => a.distance - b.distance
+        );
+        renderTable(sortedPlanets);
+      });
+
+      document.getElementById("sort-size").addEventListener("click", () => {
+        const sortedPlanets = [...planets].sort(
+          (a, b) => b.diameter - a.diameter
+        );
+        renderTable(sortedPlanets);
+      });
+
+      document.getElementById("sort-moons").addEventListener("click", () => {
+        const sortedPlanets = [...planets].sort((a, b) => b.moons - a.moons);
+        renderTable(sortedPlanets);
+      });
+
+      document.getElementById("show-all").addEventListener("click", () => {
+        renderTable(planets);
+        // 移除详细信息区域
+        const existingDetails = document.querySelector(".planet-details");
+        if (existingDetails) {
+          existingDetails.remove();
+        }
+      });
+
+      // 初始渲染
+      renderTable(planets);
+    </script>
+  </body>
+</html>
